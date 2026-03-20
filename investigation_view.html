@@ -1,0 +1,1866 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1440" />
+    <title>Investigation View - Transact Comply</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Inter", sans-serif;
+        background: #f4f7fc;
+        min-height: 100vh;
+        display: flex;
+      }
+
+      /* Sidebar */
+      .sidebar {
+        width: 80px;
+        background: #fff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 0;
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        z-index: 100;
+        border-right: 1px solid #e2e5ea;
+      }
+      .sidebar-logo {
+        width: 40px;
+        height: 40px;
+        background: #1a1a2e;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-weight: 700;
+        font-size: 14px;
+      }
+      .sidebar-menu {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        flex: 1;
+        margin-top: 20px;
+      }
+      .sidebar-item {
+        width: 44px;
+        height: 44px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: #8892a4;
+        transition: all 0.2s;
+      }
+      .sidebar-item:hover,
+      .sidebar-item.active {
+        background: #f0f2f5;
+        color: #3b5bdb;
+      }
+      .sidebar-item svg {
+        width: 20px;
+        height: 20px;
+      }
+      .sidebar-bottom {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+      }
+      .user-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: #3b5bdb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      /* Top Nav */
+      .top-nav {
+        position: fixed;
+        top: 0;
+        left: 80px;
+        right: 0;
+        height: 56px;
+        background: #fff;
+        border-bottom: 1px solid #e2e5ea;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 24px;
+        z-index: 99;
+      }
+      .nav-left {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .nav-tabs {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .nav-tab {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 13px;
+        color: #525866;
+        background: #f4f6f9;
+        border: 1px solid #e2e5ea;
+      }
+      .nav-tab .tab-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #14ae5c;
+      }
+      .nav-tab .tab-close {
+        margin-left: 4px;
+        color: #8892a4;
+        font-size: 12px;
+        line-height: 1;
+      }
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .btn {
+        padding: 6px 16px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        border: none;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .btn-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        border: 1px solid #e2e5ea;
+        background: #fff;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #525866;
+      }
+      .btn-secondary {
+        background: #fff;
+        border: 1px solid #e2e5ea;
+        color: #525866;
+      }
+      .btn-primary {
+        background: #3b5bdb;
+        color: #fff;
+      }
+      .btn-danger {
+        background: #e03131;
+        color: #fff;
+      }
+      .notification-badge {
+        position: relative;
+      }
+      .badge {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        width: 16px;
+        height: 16px;
+        background: #e03131;
+        border-radius: 50%;
+        font-size: 9px;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+      }
+
+      /* Main Layout */
+      .main {
+        margin-left: 80px;
+        margin-top: 56px;
+        display: flex;
+        min-height: calc(100vh - 56px);
+      }
+
+      /* Left Panel */
+      .left-panel {
+        width: 220px;
+        background: #fff;
+        border-right: 1px solid #e2e5ea;
+        overflow-y: auto;
+        padding: 16px;
+        flex-shrink: 0;
+      }
+      .section-card {
+        background: #fff;
+        margin-bottom: 16px;
+      }
+      .section-title {
+        font-size: 12px;
+        font-weight: 600;
+        color: #1c1f26;
+        margin-bottom: 12px;
+      }
+
+      .info-row {
+        margin-bottom: 10px;
+      }
+      .info-label {
+        font-size: 10px;
+        color: #8892a4;
+        font-weight: 500;
+        margin-bottom: 2px;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+      .info-value {
+        font-size: 12px;
+        color: #1c1f26;
+        font-weight: 500;
+      }
+
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 500;
+      }
+      .status-clear {
+        background: #ecfdf5;
+        color: #059669;
+      }
+      .status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #14ae5c;
+      }
+
+      .assignee-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .assignee-avatar {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #7950f2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 600;
+      }
+
+      .case-details-icons {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+        margin-top: 4px;
+      }
+      .icon-badge {
+        width: 20px;
+        height: 20px;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+      .icon-badge svg {
+        width: 12px;
+        height: 12px;
+      }
+
+      .divider {
+        height: 1px;
+        background: #f0f2f5;
+        margin: 12px 0;
+      }
+
+      .stat-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .stat-item {
+      }
+      .stat-label {
+        font-size: 10px;
+        color: #8892a4;
+        margin-bottom: 2px;
+      }
+      .stat-value {
+        font-size: 13px;
+        color: #1c1f26;
+        font-weight: 600;
+      }
+
+      .view-profile-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border: 1px solid #e2e5ea;
+        border-radius: 6px;
+        font-size: 12px;
+        color: #3b5bdb;
+        cursor: pointer;
+        width: 100%;
+        justify-content: center;
+        margin-top: 8px;
+        background: #fff;
+      }
+
+      /* Right Content */
+      .right-content {
+        flex: 1;
+        padding: 0;
+        overflow-y: auto;
+      }
+
+      /* Case Details Header */
+      .case-details-header {
+        padding: 16px 24px;
+        background: #fff;
+        border-bottom: 1px solid #e2e5ea;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .case-details-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #1c1f26;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .header-icons {
+        display: flex;
+        gap: 6px;
+      }
+
+      /* Alert List */
+      .alerts-container {
+        padding: 16px 24px;
+      }
+
+      .alert-row {
+        background: #fff;
+        border: 1px solid #e2e5ea;
+        border-radius: 8px;
+        margin-bottom: 8px;
+        overflow: hidden;
+      }
+      .alert-header {
+        display: flex;
+        align-items: center;
+        padding: 12px 16px;
+        cursor: pointer;
+        gap: 12px;
+      }
+      .alert-expand-icon {
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+        background: #3b5bdb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 10px;
+        flex-shrink: 0;
+      }
+      .alert-id {
+        font-size: 11px;
+        font-weight: 600;
+        color: #3b5bdb;
+        min-width: 50px;
+      }
+      .alert-name {
+        font-size: 13px;
+        color: #1c1f26;
+        flex: 1;
+        font-weight: 500;
+      }
+      .alert-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .alert-stat {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        font-size: 11px;
+        color: #525866;
+      }
+      .alert-stat-icon {
+        width: 14px;
+        height: 14px;
+      }
+      .toggle-switch {
+        width: 32px;
+        height: 18px;
+        background: #e2e5ea;
+        border-radius: 9px;
+        position: relative;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .toggle-switch.on {
+        background: #3b5bdb;
+      }
+      .toggle-knob {
+        width: 14px;
+        height: 14px;
+        background: #fff;
+        border-radius: 50%;
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        transition: 0.2s;
+      }
+      .toggle-switch.on .toggle-knob {
+        left: 16px;
+      }
+
+      /* APC Section */
+      .apc-section {
+        margin-bottom: 8px;
+      }
+      .apc-header {
+        background: #f8f9ff;
+        border: 1px solid #c5cae9;
+        border-radius: 8px;
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+      }
+      .apc-icon {
+        width: 20px;
+        height: 20px;
+        background: #3b5bdb;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 10px;
+        flex-shrink: 0;
+      }
+      .apc-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: #1c1f26;
+        flex: 1;
+      }
+      .apc-actions {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+
+      .apc-body {
+        background: #fff;
+        border: 1px solid #e2e5ea;
+        border-top: none;
+        border-bottom-left-radius: 8px;
+        border-bottom-right-radius: 8px;
+        padding: 16px;
+      }
+      .apc-subrow {
+        display: flex;
+        align-items: center;
+        padding: 12px 16px;
+        gap: 12px;
+        border-bottom: 1px solid #f0f2f5;
+      }
+      .apc-subrow:last-child {
+        border-bottom: none;
+      }
+      .apc-subrow-icon {
+        width: 20px;
+        height: 20px;
+        border-radius: 4px;
+        background: #ebf5fb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .apc-subrow-name {
+        font-size: 12px;
+        color: #1c1f26;
+        flex: 1;
+        font-weight: 500;
+      }
+      .apc-link {
+        font-size: 12px;
+        color: #3b5bdb;
+        cursor: pointer;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .apc-link svg {
+        width: 12px;
+        height: 12px;
+      }
+
+      /* Initiate APC Button */
+      .initiate-btn {
+        background: #fff;
+        border: 1px solid #3b5bdb;
+        color: #3b5bdb;
+        border-radius: 6px;
+        padding: 8px 16px;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        margin-top: 12px;
+      }
+
+      /* Footer */
+      .footer {
+        padding: 12px 24px;
+        border-top: 1px solid #e2e5ea;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 11px;
+        color: #8892a4;
+        background: #fff;
+      }
+      .footer a {
+        color: #3b5bdb;
+        text-decoration: none;
+      }
+
+      /* Scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f4f6f9;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #d0d5dd;
+        border-radius: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Sidebar -->
+    <nav class="sidebar">
+      <div>
+        <div class="sidebar-logo">Z</div>
+        <div class="sidebar-menu">
+          <div class="sidebar-item active" title="Home">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+            </svg>
+          </div>
+          <div class="sidebar-item" title="Cases">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="2" y="7" width="20" height="14" rx="2" />
+              <path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16" />
+            </svg>
+          </div>
+          <div class="sidebar-item" title="Alerts">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M18 8A6 6 0 106 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 01-3.46 0" />
+            </svg>
+          </div>
+          <div class="sidebar-item" title="Analytics">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <line x1="18" y1="20" x2="18" y2="10" />
+              <line x1="12" y1="20" x2="12" y2="4" />
+              <line x1="6" y1="20" x2="6" y2="14" />
+            </svg>
+          </div>
+          <div class="sidebar-item" title="Settings">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"
+              />
+            </svg>
+          </div>
+          <div class="sidebar-item" title="Documents">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+            </svg>
+          </div>
+          <div class="sidebar-item" title="Users">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 00-3-3.87" />
+              <path d="M16 3.13a4 4 0 010 7.75" />
+            </svg>
+          </div>
+          <div class="sidebar-item" title="Reports">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <line x1="8" y1="6" x2="21" y2="6" />
+              <line x1="8" y1="12" x2="21" y2="12" />
+              <line x1="8" y1="18" x2="21" y2="18" />
+              <line x1="3" y1="6" x2="3.01" y2="6" />
+              <line x1="3" y1="12" x2="3.01" y2="12" />
+              <line x1="3" y1="18" x2="3.01" y2="18" />
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="sidebar-item" title="Logout">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+        </div>
+        <div class="user-avatar">JO</div>
+      </div>
+    </nav>
+
+    <!-- Top Nav -->
+    <header class="top-nav">
+      <div class="nav-left">
+        <div class="nav-tabs">
+          <div class="nav-tab">
+            <div class="tab-dot"></div>
+            ZIGRAM Test 1
+            <span class="tab-close">✕</span>
+          </div>
+          <div class="nav-tab" style="background: #fff">
+            ZIGRAM Test 2
+            <span class="tab-close">✕</span>
+          </div>
+        </div>
+      </div>
+      <div class="nav-right">
+        <div class="btn-icon notification-badge">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M18 8A6 6 0 106 8c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.73 21a2 2 0 01-3.46 0" />
+          </svg>
+          <div class="badge">4</div>
+        </div>
+        <button class="btn btn-secondary">Bulk Close</button>
+        <button class="btn btn-primary">Submit</button>
+      </div>
+    </header>
+
+    <!-- Main -->
+    <div class="main">
+      <!-- Left Panel -->
+      <div class="left-panel">
+        <div class="section-card">
+          <div class="section-title">Case Information</div>
+          <div class="info-row">
+            <div class="info-label">Case ID</div>
+            <div class="info-value">CI-04561-11</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Entity Name</div>
+            <div class="info-value">Gvoai Tech Solutions Ltd</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Root Entity</div>
+            <div class="info-value">Azril Faul</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Assignee</div>
+            <div class="assignee-row">
+              <div class="assignee-avatar">JO</div>
+              <span class="info-value">Jasjyot Oberoi</span>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Role</div>
+            <div class="info-value">Reviewer Level 1</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Status</div>
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                flex-wrap: wrap;
+              "
+            >
+              <span class="status-badge status-clear"
+                ><span class="status-dot"></span>Clear Pass</span
+              >
+              <span style="font-size: 10px; color: #8892a4"
+                >04 Jan 2025, 19:20:13 IST</span
+              >
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Case Details</div>
+            <div class="case-details-icons">
+              <span
+                style="
+                  background: #fee2e2;
+                  border-radius: 4px;
+                  width: 20px;
+                  height: 20px;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  font-size: 9px;
+                  font-weight: 700;
+                  color: #e03131;
+                "
+                >!</span
+              >
+              <span
+                style="
+                  background: #fff3e0;
+                  border-radius: 4px;
+                  width: 20px;
+                  height: 20px;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  font-size: 9px;
+                  color: #f57c00;
+                "
+                >📎</span
+              >
+              <span
+                style="
+                  background: #f0f4ff;
+                  border-radius: 4px;
+                  width: 20px;
+                  height: 20px;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  font-size: 9px;
+                  color: #3b5bdb;
+                "
+                >💬</span
+              >
+              <span
+                style="
+                  background: #f0fff4;
+                  border-radius: 4px;
+                  width: 20px;
+                  height: 20px;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  font-size: 9px;
+                  color: #059669;
+                "
+                >✓</span
+              >
+              <span
+                style="
+                  background: #f5f0ff;
+                  border-radius: 4px;
+                  width: 20px;
+                  height: 20px;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  font-size: 9px;
+                  color: #7950f2;
+                "
+                >🔗</span
+              >
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Case Tags</div>
+            <div style="font-size: 11px; color: #525866">
+              Suspected criminal in domain...<br />Made with any mwuid...
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Generated On</div>
+            <div class="info-value" style="font-size: 11px">
+              15 Oct 2025, 23:09:12
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="section-card">
+          <div class="section-title">Entity Details</div>
+          <div class="info-row">
+            <div class="info-label">Entity ID</div>
+            <div class="info-value">CN-34518-3978</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Customer ID</div>
+            <div class="info-value">C-0879</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Entity Name</div>
+            <div class="info-value">Gvoai Tech Solutions Ltd</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Type</div>
+            <div class="info-value">Organization</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">KYC Status</div>
+            <div class="info-value">Completed</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Last KYC Update Date</div>
+            <div class="info-value">2 Dec 2024</div>
+          </div>
+          <button class="view-profile-btn">View Profile ↗</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="section-card">
+          <div class="section-title">Historical Entity Summary</div>
+          <div class="stat-grid">
+            <div class="stat-item">
+              <div class="stat-label">Total Cases</div>
+              <div class="stat-value">3</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">SAR Filed</div>
+              <div class="stat-value">1</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">True Positives</div>
+              <div class="stat-value">1</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">False Positives</div>
+              <div class="stat-value">2</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">Lifetime Volume</div>
+              <div class="stat-value">$2.4M</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">Avg Monthly</div>
+              <div class="stat-value">$48K</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="section-card">
+          <div class="section-title">Master Case</div>
+          <div class="info-row">
+            <div class="info-label">Entity ID</div>
+            <div class="info-value">CN-34518-3978</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Customer ID</div>
+            <div class="info-value">C-0879</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Entity Name</div>
+            <div class="info-value">Gvoai Tech Solutions Ltd</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Type</div>
+            <div class="info-value">Organization</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Case Details</div>
+            <div class="case-details-icons">
+              <span
+                style="
+                  background: #fee2e2;
+                  border-radius: 4px;
+                  width: 20px;
+                  height: 20px;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  font-size: 9px;
+                  font-weight: 700;
+                  color: #e03131;
+                "
+                >!</span
+              >
+              <span
+                style="
+                  background: #fff3e0;
+                  border-radius: 4px;
+                  width: 20px;
+                  height: 20px;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  font-size: 9px;
+                  color: #f57c00;
+                "
+                >📎</span
+              >
+              <span
+                style="
+                  background: #f0f4ff;
+                  border-radius: 4px;
+                  width: 20px;
+                  height: 20px;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  font-size: 9px;
+                  color: #3b5bdb;
+                "
+                >💬</span
+              >
+              <span
+                style="
+                  background: #f0fff4;
+                  border-radius: 4px;
+                  width: 20px;
+                  height: 20px;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  font-size: 9px;
+                  color: #059669;
+                "
+                >✓</span
+              >
+              <span
+                style="
+                  background: #f5f0ff;
+                  border-radius: 4px;
+                  width: 20px;
+                  height: 20px;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  font-size: 9px;
+                  color: #7950f2;
+                "
+                >🔗</span
+              >
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Case Tags</div>
+            <div style="font-size: 11px; color: #525866">
+              Suspected criminal in domain...<br />Made with any mwuid...
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Generated On</div>
+            <div class="info-value" style="font-size: 11px">
+              15 Oct 2025, 23:09:12
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Content -->
+      <div class="right-content">
+        <!-- Case Details Header -->
+        <div class="case-details-header">
+          <div class="case-details-title">
+            Case Details
+            <div class="header-icons">
+              <span style="cursor: pointer; font-size: 13px">📤</span>
+              <span style="cursor: pointer; font-size: 13px">💬</span>
+              <span style="cursor: pointer; font-size: 13px">📎</span>
+              <span style="cursor: pointer; font-size: 13px">📋</span>
+              <span style="cursor: pointer; font-size: 13px">🔗</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alerts -->
+        <div class="alerts-container">
+          <!-- Alert 1 -->
+          <div class="alert-row">
+            <div class="alert-header" onclick="toggleAlert(1)">
+              <div class="alert-expand-icon" id="expand1">+</div>
+              <span class="alert-id">1MK542</span>
+              <span class="alert-name">Geographic and Location Based</span>
+              <div class="alert-actions">
+                <span style="font-size: 10px; color: #8892a4">Actions</span>
+                <span class="alert-stat">
+                  <svg
+                    class="alert-stat-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#E03131"
+                    stroke-width="2"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                  </svg>
+                  12
+                </span>
+                <span class="alert-stat">
+                  <svg
+                    class="alert-stat-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#F59E0B"
+                    stroke-width="2"
+                  >
+                    <path
+                      d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+                    />
+                  </svg>
+                  4
+                </span>
+                <span class="alert-stat">
+                  <svg
+                    class="alert-stat-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#3B5BDB"
+                    stroke-width="2"
+                  >
+                    <path
+                      d="M14.5 10c-.83 0-1.5-.67-1.5-1.5v-5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5z"
+                    />
+                    <path
+                      d="M20.5 10H19V8.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"
+                    />
+                    <path
+                      d="M9.5 14c.83 0 1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5S8 21.33 8 20.5v-5c0-.83.67-1.5 1.5-1.5z"
+                    />
+                    <path
+                      d="M3.5 14H5v1.5c0 .83-.67 1.5-1.5 1.5S2 16.33 2 15.5 2.67 14 3.5 14z"
+                    />
+                    <path
+                      d="M14 14.5c0-.83.67-1.5 1.5-1.5h5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5h-5c-.83 0-1.5-.67-1.5-1.5z"
+                    />
+                    <path
+                      d="M15.5 19H14v1.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5-.67-1.5-1.5-1.5z"
+                    />
+                    <path
+                      d="M10 9.5C10 8.67 9.33 8 8.5 8h-5C2.67 8 2 8.67 2 9.5S2.67 11 3.5 11h5c.83 0 1.5-.67 1.5-1.5z"
+                    />
+                    <path
+                      d="M8.5 5H10V3.5C10 2.67 9.33 2 8.5 2S7 2.67 7 3.5 7.67 5 8.5 5z"
+                    />
+                  </svg>
+                  +8
+                </span>
+                <span class="alert-stat">
+                  <svg
+                    class="alert-stat-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#8892A4"
+                    stroke-width="2"
+                  >
+                    <path
+                      d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"
+                    />
+                  </svg>
+                  3
+                </span>
+                <div
+                  class="toggle-switch"
+                  onclick="
+                    event.stopPropagation();
+                    this.classList.toggle('on');
+                  "
+                >
+                  <div class="toggle-knob"></div>
+                </div>
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#8892A4"
+                  stroke-width="2"
+                >
+                  <circle cx="12" cy="12" r="1" />
+                  <circle cx="19" cy="12" r="1" />
+                  <circle cx="5" cy="12" r="1" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alert 2 -->
+          <div class="alert-row">
+            <div class="alert-header" onclick="toggleAlert(2)">
+              <div class="alert-expand-icon" id="expand2">+</div>
+              <span class="alert-id">1MK542</span>
+              <span class="alert-name">Transaction Pattern</span>
+              <div class="alert-actions">
+                <span style="font-size: 10px; color: #8892a4">Actions</span>
+                <span class="alert-stat">
+                  <svg
+                    class="alert-stat-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#E03131"
+                    stroke-width="2"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                  </svg>
+                  12
+                </span>
+                <span class="alert-stat">
+                  <svg
+                    class="alert-stat-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#F59E0B"
+                    stroke-width="2"
+                  >
+                    <path
+                      d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+                    />
+                  </svg>
+                  4
+                </span>
+                <span class="alert-stat">
+                  <svg
+                    class="alert-stat-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#3B5BDB"
+                    stroke-width="2"
+                  >
+                    <path
+                      d="M14.5 10c-.83 0-1.5-.67-1.5-1.5v-5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5z"
+                    />
+                  </svg>
+                  +3
+                </span>
+                <span class="alert-stat">
+                  <svg
+                    class="alert-stat-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#8892A4"
+                    stroke-width="2"
+                  >
+                    <path
+                      d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"
+                    />
+                  </svg>
+                  3
+                </span>
+                <div
+                  class="toggle-switch on"
+                  onclick="
+                    event.stopPropagation();
+                    this.classList.toggle('on');
+                  "
+                >
+                  <div class="toggle-knob"></div>
+                </div>
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#8892A4"
+                  stroke-width="2"
+                >
+                  <circle cx="12" cy="12" r="1" />
+                  <circle cx="19" cy="12" r="1" />
+                  <circle cx="5" cy="12" r="1" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alert 3 - Expanded -->
+          <div class="alert-row" style="border-color: #c5cae9">
+            <div
+              class="alert-header"
+              onclick="toggleAlert(3)"
+              style="background: #f8f9ff"
+            >
+              <div
+                class="alert-expand-icon"
+                id="expand3"
+                style="background: #1c2b5e"
+              >
+                −
+              </div>
+              <span class="alert-id">CI-026771</span>
+              <span class="alert-name" style="font-weight: 600"
+                >High volume transaction count from specific location</span
+              >
+              <div class="alert-actions">
+                <span style="font-size: 10px; color: #8892a4">Actions</span>
+                <span class="alert-stat">
+                  <svg
+                    class="alert-stat-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#E03131"
+                    stroke-width="2"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                  </svg>
+                  12
+                </span>
+                <span class="alert-stat">
+                  <svg
+                    class="alert-stat-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#F59E0B"
+                    stroke-width="2"
+                  >
+                    <path
+                      d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+                    />
+                  </svg>
+                  4
+                </span>
+                <span class="alert-stat">
+                  <svg
+                    class="alert-stat-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#3B5BDB"
+                    stroke-width="2"
+                  >
+                    <path
+                      d="M14.5 10c-.83 0-1.5-.67-1.5-1.5v-5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5z"
+                    />
+                  </svg>
+                  +3
+                </span>
+                <span class="alert-stat">
+                  <svg
+                    class="alert-stat-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#8892A4"
+                    stroke-width="2"
+                  >
+                    <path
+                      d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"
+                    />
+                  </svg>
+                  3
+                </span>
+                <div
+                  class="toggle-switch on"
+                  onclick="
+                    event.stopPropagation();
+                    this.classList.toggle('on');
+                  "
+                >
+                  <div class="toggle-knob"></div>
+                </div>
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#8892A4"
+                  stroke-width="2"
+                >
+                  <circle cx="12" cy="12" r="1" />
+                  <circle cx="19" cy="12" r="1" />
+                  <circle cx="5" cy="12" r="1" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Expanded Content -->
+            <div
+              id="alert3-body"
+              style="padding: 16px 24px; border-top: 1px solid #e8ebf4"
+            >
+              <div style="margin-bottom: 16px">
+                <div
+                  style="
+                    font-size: 12px;
+                    font-weight: 600;
+                    color: #1c1f26;
+                    margin-bottom: 10px;
+                  "
+                >
+                  Hit Details
+                </div>
+                <div
+                  style="
+                    display: grid;
+                    grid-template-columns: 140px 1fr 120px;
+                    gap: 8px;
+                    font-size: 12px;
+                  "
+                >
+                  <div style="color: #8892a4">Transaction ID</div>
+                  <div style="color: #3b5bdb; font-weight: 500">
+                    T-94076-4891
+                  </div>
+                  <div></div>
+                  <div style="color: #8892a4">Rule Triggered</div>
+                  <div style="color: #1c1f26">
+                    Aggregate Transactions having small transaction amount
+                  </div>
+                  <div style="color: #3b5bdb; font-size: 11px; cursor: pointer">
+                    Trigger Indicators ↗
+                  </div>
+                  <div style="color: #8892a4">Rule Description</div>
+                  <div style="color: #525866; grid-column: 2/4">
+                    Generate an alert when the aggregate transaction count of a
+                    customer is more than Xi within a timeframe of Yt days, and
+                    the transaction amount of each transaction is less than £t
+                  </div>
+                  <div style="color: #8892a4">Timestamp</div>
+                  <div style="color: #1c1f26">14 Dec 2022, 19:20:21.0</div>
+                  <div></div>
+                  <div style="color: #8892a4">Triggered Records</div>
+                  <div style="color: #3b5bdb; font-size: 11px">
+                    trade Policy ✦ http://corg-119131 ✦ http://harg-TXN-29119 ✦
+                    1trans-44071 ✦ 1trans-to-33 ✦ ...
+                  </div>
+                  <div></div>
+                </div>
+              </div>
+
+              <div
+                style="
+                  padding: 12px 16px;
+                  background: #f8f9fb;
+                  border-radius: 6px;
+                  margin-bottom: 16px;
+                "
+              >
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    margin-bottom: 8px;
+                  "
+                >
+                  <div
+                    style="font-size: 12px; font-weight: 600; color: #1c1f26"
+                  >
+                    Analytics
+                  </div>
+                  <div style="font-size: 11px; color: #3b5bdb; cursor: pointer">
+                    Show View ↗
+                  </div>
+                </div>
+                <div
+                  style="font-size: 11px; color: #525866; margin-bottom: 8px"
+                >
+                  Transaction Volume &amp; Count Timeline
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    gap: 12px;
+                    font-size: 11px;
+                    color: #525866;
+                    margin-bottom: 8px;
+                    flex-wrap: wrap;
+                  "
+                >
+                  <span>Chart Type: <strong>Dual Axis Line Chart</strong></span>
+                  <span>Duration: <strong>Last 90 days</strong></span>
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    gap: 16px;
+                    font-size: 11px;
+                    color: #525866;
+                    margin-bottom: 8px;
+                  "
+                >
+                  <label><input type="checkbox" checked /> Daily Vol</label>
+                  <label
+                    ><input type="checkbox" checked /> Transaction Count</label
+                  >
+                  <label><input type="checkbox" /> Separator</label>
+                  <label><input type="checkbox" /> P1 Anomalies</label>
+                  <label><input type="checkbox" /> Zt</label>
+                </div>
+                <!-- Chart placeholder -->
+                <div
+                  style="
+                    height: 120px;
+                    background: #fff;
+                    border-radius: 4px;
+                    border: 1px solid #e2e5ea;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    position: relative;
+                    overflow: hidden;
+                  "
+                >
+                  <svg
+                    width="100%"
+                    height="100%"
+                    viewBox="0 0 600 120"
+                    preserveAspectRatio="none"
+                  >
+                    <polyline
+                      points="0,100 50,90 100,70 150,80 200,60 250,20 300,40 350,80 400,50 450,70 500,40 550,60 600,80"
+                      fill="none"
+                      stroke="#3B5BDB"
+                      stroke-width="2"
+                    />
+                    <polyline
+                      points="0,80 50,75 100,85 150,65 200,70 250,50 300,60 350,70 400,65 450,55 500,70 550,60 600,65"
+                      fill="none"
+                      stroke="#14AE5C"
+                      stroke-width="1.5"
+                    />
+                    <line
+                      x1="250"
+                      y1="0"
+                      x2="250"
+                      y2="120"
+                      stroke="#E03131"
+                      stroke-width="1"
+                      stroke-dasharray="4"
+                    />
+                  </svg>
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    gap: 16px;
+                    margin-top: 8px;
+                    font-size: 11px;
+                    color: #525866;
+                  "
+                >
+                  <label><input type="radio" name="found" checked /> Yes</label>
+                  <label><input type="radio" name="found" /> No</label>
+                  <label><input type="radio" name="found" /> Undecided</label>
+                  <span style="flex: 1; text-align: right"
+                    >Reviewer Comment:</span
+                  >
+                </div>
+                <textarea
+                  style="
+                    width: 100%;
+                    margin-top: 8px;
+                    padding: 6px 8px;
+                    border: 1px solid #e2e5ea;
+                    border-radius: 4px;
+                    font-size: 12px;
+                    color: #525866;
+                    font-family: inherit;
+                    resize: none;
+                    height: 40px;
+                  "
+                ></textarea>
+              </div>
+
+              <div
+                style="
+                  border: 2px dashed #cbd3e8;
+                  border-radius: 6px;
+                  padding: 24px;
+                  text-align: center;
+                  font-size: 12px;
+                  color: #8892a4;
+                "
+              >
+                <div style="margin-bottom: 4px">
+                  Drag &amp; Drop a File to upload
+                </div>
+                <div style="font-size: 11px">
+                  xlsx, png, doc, pdf, jpg, ppt...
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- APC Check Section -->
+          <div class="apc-section">
+            <div class="apc-header" onclick="toggleAPC()">
+              <div class="apc-icon">
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#fff"
+                  stroke-width="2.5"
+                >
+                  <path
+                    d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+                  />
+                </svg>
+              </div>
+              <span class="apc-title">Adverse Press Coverage Check</span>
+              <div class="apc-actions">
+                <span style="font-size: 10px; color: #8892a4">Actions</span>
+                <span style="font-size: 11px; color: #525866">📎</span>
+                <span style="font-size: 11px; color: #525866">💬</span>
+                <span style="font-size: 11px; color: #525866">✓</span>
+                <span style="font-size: 11px; color: #525866">🔗</span>
+              </div>
+            </div>
+
+            <div id="apc-body">
+              <div
+                style="
+                  background: #fff;
+                  border: 1px solid #e2e5ea;
+                  border-top: none;
+                  border-radius: 0 0 8px 8px;
+                  padding: 0;
+                "
+              >
+                <div class="apc-subrow">
+                  <div class="apc-subrow-icon">
+                    <svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#3B5BDB"
+                      stroke-width="2"
+                    >
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="12" y1="16" x2="12" y2="12" />
+                      <line x1="12" y1="8" x2="12.01" y2="8" />
+                    </svg>
+                  </div>
+                  <span class="apc-subrow-name">Adverse Press Coverage</span>
+                  <div class="apc-actions" style="gap: 4px">
+                    <span
+                      style="font-size: 11px; color: #525866; cursor: pointer"
+                      >📎</span
+                    >
+                    <span
+                      style="font-size: 11px; color: #525866; cursor: pointer"
+                      >💬</span
+                    >
+                    <span
+                      style="font-size: 11px; color: #525866; cursor: pointer"
+                      >🔗</span
+                    >
+                  </div>
+                  <a class="apc-link" href="#" onclick="initiateAPC(event)">
+                    See Details &amp; Try Automatically ↗
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- APC Initiated State (hidden by default) -->
+            <div
+              id="apc-initiated"
+              style="
+                display: none;
+                background: #fff;
+                border: 1px solid #e2e5ea;
+                border-top: none;
+                border-radius: 0 0 8px 8px;
+                padding: 16px 24px;
+              "
+            >
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 8px;
+                  margin-bottom: 12px;
+                "
+              >
+                <div
+                  style="
+                    width: 32px;
+                    height: 32px;
+                    border-radius: 50%;
+                    background: #eef2ff;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                  "
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#3B5BDB"
+                    stroke-width="2"
+                  >
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                </div>
+                <div>
+                  <div
+                    style="font-size: 12px; font-weight: 600; color: #1c1f26"
+                  >
+                    APC Check Initiated
+                  </div>
+                  <div style="font-size: 11px; color: #8892a4">
+                    Scanning news sources for adverse coverage...
+                  </div>
+                </div>
+                <div style="margin-left: auto">
+                  <div class="spinner"></div>
+                </div>
+              </div>
+              <div id="apc-results" style="display: none">
+                <div
+                  style="
+                    background: #fef3c7;
+                    border: 1px solid #fcd34d;
+                    border-radius: 6px;
+                    padding: 12px 16px;
+                    margin-bottom: 8px;
+                  "
+                >
+                  <div
+                    style="
+                      display: flex;
+                      align-items: center;
+                      gap: 8px;
+                      margin-bottom: 4px;
+                    "
+                  >
+                    <span
+                      style="font-size: 11px; font-weight: 600; color: #92400e"
+                      >⚠ 3 Adverse Hits Found</span
+                    >
+                  </div>
+                  <div style="font-size: 11px; color: #78350f">
+                    Gvoai Tech Solutions Ltd appears in fraud-related news
+                    articles from 2023-2024
+                  </div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 6px">
+                  <div
+                    style="
+                      padding: 8px 12px;
+                      background: #fff5f5;
+                      border: 1px solid #fed7d7;
+                      border-radius: 4px;
+                      font-size: 11px;
+                      color: #742a2a;
+                    "
+                  >
+                    <strong>Reuters (2024):</strong> Gvoai Tech Solutions
+                    flagged in cross-border transaction fraud investigation
+                  </div>
+                  <div
+                    style="
+                      padding: 8px 12px;
+                      background: #fff5f5;
+                      border: 1px solid #fed7d7;
+                      border-radius: 4px;
+                      font-size: 11px;
+                      color: #742a2a;
+                    "
+                  >
+                    <strong>Financial Times (2023):</strong> Regulatory concerns
+                    raised over Gvoai Tech's offshore transfers
+                  </div>
+                  <div
+                    style="
+                      padding: 8px 12px;
+                      background: #fff5f5;
+                      border: 1px solid #fed7d7;
+                      border-radius: 4px;
+                      font-size: 11px;
+                      color: #742a2a;
+                    "
+                  >
+                    <strong>Bloomberg (2023):</strong> Gvoai Tech linked to
+                    shell company network under investigation
+                  </div>
+                </div>
+                <div style="display: flex; gap: 8px; margin-top: 12px">
+                  <button
+                    class="btn btn-secondary"
+                    style="font-size: 11px; padding: 6px 12px"
+                  >
+                    Export Report
+                  </button>
+                  <button
+                    class="btn btn-primary"
+                    style="font-size: 11px; padding: 6px 12px"
+                  >
+                    Mark as Reviewed
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- end alerts-container -->
+
+        <!-- Footer -->
+        <div class="footer">
+          <div><a href="#">Disclaimer</a> | <a href="#">Privacy Policy</a></div>
+          <div>Copyright © 2026 ZIGRAM</div>
+        </div>
+      </div>
+      <!-- end right-content -->
+    </div>
+    <!-- end main -->
+
+    <style>
+      .spinner {
+        width: 20px;
+        height: 20px;
+        border: 2px solid #e2e5ea;
+        border-top-color: #3b5bdb;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+
+    <script>
+      function toggleAlert(n) {
+        const icon = document.getElementById("expand" + n);
+        const body = document.getElementById("alert" + n + "-body");
+        if (body) {
+          const visible = body.style.display !== "none";
+          body.style.display = visible ? "none" : "block";
+          icon.textContent = visible ? "+" : "−";
+        }
+      }
+
+      function toggleAPC() {
+        const body = document.getElementById("apc-body");
+        const initiated = document.getElementById("apc-initiated");
+        if (body.style.display === "none") {
+          body.style.display = "block";
+          initiated.style.display = "none";
+        }
+      }
+
+      function initiateAPC(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const body = document.getElementById("apc-body");
+        const initiated = document.getElementById("apc-initiated");
+        body.style.display = "none";
+        initiated.style.display = "block";
+        setTimeout(() => {
+          document.getElementById("apc-results").style.display = "block";
+          initiated.querySelector(".spinner").style.display = "none";
+        }, 2500);
+      }
+    </script>
+  </body>
+</html>

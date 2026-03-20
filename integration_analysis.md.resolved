@@ -1,0 +1,90 @@
+# Antigravity ↔ Zapier ↔ Figma Integration Architecture
+
+This document provides a detailed overview of how Antigravity communicates with Figma through the Zapier Model Context Protocol (MCP) server.
+
+## Architecture Diagram
+
+The following diagram illustrates the flow of command and data between the three main components.
+
+```mermaid
+sequenceDiagram
+    participant AG as Antigravity (AI Agent)
+    participant ZMCP as Zapier MCP Server
+    participant ZAP as Zapier Platform
+    participant FIG as Figma API
+
+    Note over AG, FIG: User issues a request (e.g., "Add a comment to Figma file XYZ")
+    
+    AG->>ZMCP: Call tool (e.g., mcp_zapier_figma_create_comment)
+    Note right of AG: AG uses JSON-RPC via MCP Protocol
+    
+    ZMCP->>ZAP: Execute Zapier Action
+    Note right of ZMCP: Authenticated via Zapier API Key/OAuth
+    
+    ZAP->>FIG: Figma API Request
+    Note right of ZAP: Using Figma Integration credentials
+    
+    FIG-->>ZAP: Returns Success/Failure + Data
+    ZAP-->>ZMCP: Returns Action Result
+    ZMCP-->>AG: Returns Tool Output (JSON)
+    
+    Note over AG: AG interprets result and informs User
+```
+
+## Detailed Communication Flow
+
+1.  **Antigravity (The AI Agent):**
+    *   Antigravity acts as the "brain". It identifies that a user request requires interacting with Figma.
+    *   It looks up its available tools and finds the Zapier Figma tools (prefixed with `mcp_zapier_figma_`).
+    *   It constructs a tool call using the **Model Context Protocol (MCP)**, which is a standardized way for AI models to talk to external servers.
+
+2.  **Zapier MCP Server:**
+    *   This is a local or remote server that acts as a bridge.
+    *   It receives the MCP request from Antigravity.
+    *   It translates the tool parameters into a request for the **Zapier API**.
+
+3.  **Zapier Platform:**
+    *   Zapier manages the actual "Action". In this case, it uses the **Figma Integration** already set up in the user's Zapier account.
+    *   Zapier handles the complex authentication and API mapping required to talk to Figma.
+
+4.  **Figma API:**
+    *   The final destination. It receives the request (to fetch a file, add a comment, etc.) and performs the action.
+    *   The response travels back through the same chain.
+
+## How to Use It
+
+### 1. Configuration
+To use this integration, you first need to have the Zapier MCP server configured in your `mcp_config.json`. This usually looks like this:
+
+```json
+{
+  "mcpServers": {
+    "zapier": {
+      "command": "npx",
+      "args": ["-y", "@zapier/mcp-server"],
+      "env": {
+        "ZAPIER_API_KEY": "your_zapier_api_key_here"
+      }
+    }
+  }
+}
+```
+
+### 2. Enabling Figma Actions
+You must enable specific Figma actions in your Zapier account so the MCP server can "see" them:
+1.  Go to the [Zapier MCP Configuration URL](https://actions.zapier.com/mcp/config/).
+2.  Search for **Figma**.
+3.  Add the actions you want Antigravity to use (e.g., "Create Comment", "Get File").
+
+### 3. Usage Example
+Once set up, you can simply ask Antigravity:
+> "Hey Antigravity, search for my Figma file named 'Dashboard Design' and add a comment saying 'Looks great!'"
+
+Antigravity will then:
+1.  Call `mcp_zapier_figma_search_file` to find the `file_key`.
+2.  Call `mcp_zapier_figma_create_comment` using that `file_key`.
+
+---
+
+> [!TIP]
+> Always ensure your Zapier-Figma connection is healthy in the Zapier dashboard to avoid authentication errors.
