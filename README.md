@@ -1,75 +1,94 @@
-# Antigravity Zapier & Figma MCP Utility
+# 🚀 Antigravity Zapier & Figma MCP Utility
 
-<p align="left">
-  <a href="https://www.npmjs.com/package/antigravity-zapier-mcp"><img src="https://img.shields.io/npm/v/antigravity-zapier-mcp.svg" alt="npm package" /></a>
-  <img src="https://img.shields.io/github/actions/workflow/status/pyhrishi/antigravity-zapier-mcp/ci.yml?branch=main" alt="build status" />
-  <img src="https://img.shields.io/npm/l/antigravity-zapier-mcp.svg" alt="license" />
+<p align="center">
+  <a href="https://www.npmjs.com/package/antigravity-zapier-mcp"><img src="https://img.shields.io/npm/v/antigravity-zapier-mcp.svg?style=for-the-badge&color=blue" alt="npm package" /></a>
+  <img src="https://img.shields.io/github/actions/workflow/status/pyhrishi/antigravity-zapier-mcp/ci.yml?branch=main&style=for-the-badge" alt="build status" />
+  <img src="https://img.shields.io/npm/l/antigravity-zapier-mcp.svg?style=for-the-badge&color=green" alt="license" />
 </p>
 
-<!-- [![Loom Demo Video Placeholder](https://img.shields.io/badge/Loom-Demo_Video-blue?style=for-the-badge&logo=loom)](https://loom.com) -->
+> A zero-friction interactive CLI and parsing utility to natively integrate Zapier and Figma into the Google Deepmind Antigravity engine.
 
-A streamlined, interactive developer experience (DX) tool and utility suite designed to bridge the gap between the Google Deepmind Antigravity engine and external Model Context Protocol (MCP) ecosystems like Zapier and Figma.
+---
+
+## 📖 Table of Contents
+
+- [🌟 Bridging the Antigravity Gap](#-bridging-the-antigravity-gap)
+- [🛠 Core Functions & Architecture](#-core-functions--architecture)
+- [🚀 Quick Start](#-quick-start)
+    - [1. Configuration Injector](#1-configuration-injector)
+    - [2. Figma Context Distiller](#2-figma-context-distiller)
+- [🤝 Contributing](#-contributing)
+- [📄 License](#-license)
+
+---
 
 ## 🌟 Bridging the Antigravity Gap
 
-Antigravity is a revolutionary AI engine, but out-of-the-box it lacks a frictionless way to connect natively to highly sought-after execution and design contexts. To use Zapier (for automation) or Figma (for visual design context), a developer historically must manually locate deep configuration JSON schemas, understand their layouts, map variables, and figure out how to parse massive MCP output payloads.
+Antigravity is a revolutionary AI assistant framework, but out-of-the-box it lacks frictionless native connectivity to external **Execution** (Zapier) and **Context** (Figma) Model Context Protocol (MCP) ecosystems.
 
-**This project exists to close that specific gap.** It provides a zero-friction CLI to inject the required configuration securely, alongside specialized utility scripts to parse the highly complex outputs (like multi-layered Figma trees) into clean, AI-native context.
+Historically, developers had to:
 
----
+1. Locate hidden configuration schemas (`~/.gemini/antigravity/mcp_config.json`).
+2. Manually map complicated environment variables.
+3. Parse incredibly dense JSON outputs from Figma design spaces to prevent context window overflow.
 
-## 🛠 Core Functions & Code Logic
-
-This repository provides specialized scripts that do the heavy lifting behind the scenes:
-
-### 1. `index.js` (The Configuration Injector)
-
-This is the primary CLI binary. It orchestrates the configuration flow:
-
-- **`getAntigravityConfigPath()`**: Cross-platform system path resolution. It securely determines whether you are on macOS, Windows, or Linux, accurately locating the highly specific `~/.gemini/antigravity/mcp_config.json` hidden dependency.
-- **`main()` / JSON Merging Engine**: Instead of blindly overwriting configuration files, this function carefully parses the existing JSON footprint. It securely prompts the user, hydrates the local `mcpServers` object, and automatically injects the executable Zapier (`mcp-remote`) and Figma (`@figma/mcp`) binaries, perfectly preserving any other prior external setups.
-
-### 2. `parse_figma_final.js` (The Context Distiller)
-
-Figma's MCP server returns extremely massive, deeply nested JSON representations of design files that can quickly overwhelm AI token context windows. This utility script distills that data:
-
-- **`findNode(node, id)`**: A highly optimized, recursive depth-first search (DFS) algorithm. It traverses massive Figma document trees to pinpoint specific design components by their unique Node ID, ignoring all irrelevant design noise across the canvas.
-- **`extractDetails(node, indent)`**: A structural metadata extractor. Once the target node is found, it recursively walks through all of its children, extracting the exact text contents (`node.characters`) and architectural component types (Frames, Groups, Text nodes). It formats this into a lightweight, token-efficient text outline (`figma_details.txt`) that the Antigravity engine can instantly comprehend.
+**This project exists to close that exact gap.** You get a one-command CLI that injects secure configs, plus an ultra-fast parsing utility to distill Figma schemas into clean AI context.
 
 ---
 
-## 🚀 Getting Started
+## 🛠 Core Functions & Architecture
+
+### 1️⃣ The Configuration Injector (`index.js`)
+
+An interactive installation binary that cleanly hydrates your Antigravity schema:
+
+- **Cross-Platform Pathing**: Reliably targets `mcp_config.json` whether you are on Windows, macOS, or Linux.
+- **Non-Destructive AST Merging**: Your existing MCP connections (like GitHub or Notion) are perfectly safe. The merging engine surgically injects `npx mcp-remote` (Zapier) and `@figma/mcp` arguments without resetting your environment.
+
+### 2️⃣ The Context Distiller (`parse-figma-mcp`)
+
+Figma returns massive, deeply nested Node trees that drown AI tokens. This CLI utility filters out the noise:
+
+- **Targeted DFS Extraction**: Uses highly optimized depth-first search to traverse document trees, isolating specific components by their Figma Node ID.
+- **Structural Mapping**: Distills raw Canvas data into a lightweight `.txt` outline—preserving only explicit text data (`node.characters`) and frame architecture—that the Antigravity engine natively comprehends.
+
+---
+
+## 🚀 Quick Start
 
 ### Prerequisites
 
-- **Node.js**: Ensure Node.js is installed on your local machine.
-- **Antigravity Engine**: A functioning installation of the base Google Deepmind Antigravity engine.
+- [Node.js](https://nodejs.org/) (v16+)
+- Google Deepmind [Antigravity Engine](https://github.com/google/antigravity)
 
-### Setup Zapier Authentication
+### 1. Configuration Injector
 
-1. Go to [mcp.zapier.com](https://mcp.zapier.com) and create/view your Zapier MCP Server.
-2. Under "Clients", copy your **Zapier MCP URL** (`https://mcp.zapier.com/api/v1/connect?token=...`).
-
-### Setup Figma Context
-
-1. Generate your **Figma Personal Access Token** from your Figma account settings.
-2. _(Optional)_ Determine your **Figma Team ID** from your team url.
-
-### Installation & Execution
-
-You do not need to install this package globally. Execute it directly via `npx`:
+Zero installation required. Run it directly anywhere via `npx`:
 
 ```bash
 npx antigravity-zapier-mcp
 ```
 
-1. Follow the interactive prompts to paste your URLs and tokens.
-2. Restart the Antigravity engine to load the newly configured tools!
+_You will be interactively prompted for your **Zapier MCP URL** and your **Figma Personal Access Token**._
+
+### 2. Figma Context Distiller
+
+Use the bundled parser to clean raw Figma JSON outputs into lightweight `figma_details.txt` documents.
+
+```bash
+# Pass the input JSON, desired output TXT, and the optional target Figma Node ID.
+npx parse-figma-mcp raw-output.json cleaned-context.txt 5298:14131
+```
+
+---
 
 ## 🤝 Contributing
 
-Interested in adding more standardized MCP configurations (e.g., GitHub, Notion)? Please read our [CONTRIBUTING.md](./CONTRIBUTING.md) to get started.
+Interested in adding more standardized MCP configurations (e.g., GitHub, Google Drive)?
+
+1. Read our [Contribution Guidelines](CONTRIBUTING.md).
+2. Check out our internal [Architecture Diagram](ARCHITECTURE.md) flow.
 
 ## 📄 License
 
-Released under the [MIT License](./LICENSE).
+This project is open-sourced software licensed under the [MIT license](LICENSE).
