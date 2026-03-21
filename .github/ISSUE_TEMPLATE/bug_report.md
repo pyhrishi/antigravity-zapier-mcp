@@ -4,7 +4,6 @@ about: Create a report to help us improve
 title: '[BUG] '
 labels: bug
 assignees: ''
-
 ---
 
 **Describe the bug**
@@ -12,6 +11,7 @@ A clear and concise description of what the bug is.
 
 **To Reproduce**
 Steps to reproduce the behavior:
+
 1. Run the command '...'
 2. Input '....'
 3. See error
@@ -20,8 +20,9 @@ Steps to reproduce the behavior:
 A clear and concise description of what you expected to happen.
 
 **Environment Context**:
- - OS: [e.g. macOS 14.2, Ubuntu 22.04]
- - Node Version: [e.g. v20.11.0]
+
+- OS: [e.g. macOS 14.2, Ubuntu 22.04]
+- Node Version: [e.g. v20.11.0]
 
 **Additional context**
 Add any other context about the problem here. Does the `mcp_config.json` file already exist? If so, what is its current structure?

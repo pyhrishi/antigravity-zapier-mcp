@@ -22,17 +22,18 @@ const main = async () => {
         {
             type: 'text',
             name: 'zapierUrl',
-            message: 'Please paste your Zapier MCP endpoint URL (e.g., https://mcp.zapier.com/api/v1/connect?token=...) [Leave blank to skip]:',
+            message:
+                'Please paste your Zapier MCP endpoint URL (e.g., https://mcp.zapier.com/api/v1/connect?token=...) [Leave blank to skip]:'
         },
         {
             type: 'password',
             name: 'figmaToken',
-            message: 'Please paste your Figma Personal Access Token [Leave blank to skip]:',
+            message: 'Please paste your Figma Personal Access Token [Leave blank to skip]:'
         },
         {
             type: 'text',
             name: 'figmaTeamId',
-            message: 'Please paste your Figma Team ID (optional) [Leave blank to skip]:',
+            message: 'Please paste your Figma Team ID (optional) [Leave blank to skip]:'
         }
     ]);
 
@@ -69,11 +70,7 @@ const main = async () => {
     if (response.zapierUrl) {
         config.mcpServers['zapier'] = {
             command: 'npx',
-            args: [
-                '-y',
-                'mcp-remote',
-                response.zapierUrl
-            ]
+            args: ['-y', 'mcp-remote', response.zapierUrl]
         };
         console.log('✅ Added Zapier MCP configuration.');
     }

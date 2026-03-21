@@ -1,19 +1,45 @@
 {
-  "name": "antigravity-zapier-mcp",
-  "version": "1.0.0",
-  "description": "A CLI tool to configure the Zapier MCP server for Antigravity",
-  "main": "index.js",
-  "bin": {
-    "antigravity-zapier-mcp": "./index.js"
-  },
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
-  "dependencies": {
-    "prompts": "^2.4.2"
-  }
+    "name": "antigravity-zapier-mcp",
+    "version": "1.0.0",
+    "description": "A zero-friction interactive CLI to configure Zapier and Figma MCP servers natively for the Antigravity engine.",
+    "main": "index.js",
+    "bin": {
+        "antigravity-zapier-mcp": "./index.js",
+        "parse-figma-mcp": "./parse_figma_final.js"
+    },
+    "scripts": {
+        "start": "node index.js",
+        "lint": "eslint .",
+        "format": "prettier --write .",
+        "test": "echo \"No tests specified yet\" && exit 0"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/pyhrishi/antigravity-zapier-mcp.git"
+    },
+    "keywords": [
+        "antigravity",
+        "mcp",
+        "model-context-protocol",
+        "zapier",
+        "figma",
+        "cli",
+        "ai",
+        "llm",
+        "deepmind",
+        "automation"
+    ],
+    "author": "pyhrishi",
+    "license": "MIT",
+    "bugs": {
+        "url": "https://github.com/pyhrishi/antigravity-zapier-mcp/issues"
+    },
+    "homepage": "https://github.com/pyhrishi/antigravity-zapier-mcp#readme",
+    "dependencies": {
+        "prompts": "^2.4.2"
+    },
+    "devDependencies": {
+        "eslint": "^8.56.0",
+        "prettier": "^3.2.5"
+    }
 }
